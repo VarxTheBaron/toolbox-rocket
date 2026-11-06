@@ -1,7 +1,5 @@
 namespace ShippingCostCalculator;
 
-// This class works, and the tests prove it. But every time marketing invents a new
-// shipping method, we have to change three switch statements in this file...
 public class ShippingCalculator
 {
     public decimal CalculateCost(Parcel parcel, ShippingMethod method)
@@ -9,75 +7,34 @@ public class ShippingCalculator
         if (parcel.WeightKg <= 0)
             throw new ArgumentException("Weight must be positive.", nameof(parcel));
 
-        decimal cost;
-        switch (method)
-        {
-            case ShippingMethod.Standard:
-                if (parcel.WeightKg <= 1)
-                    cost = 49m;
-                else if (parcel.WeightKg <= 5)
-                    cost = 79m;
-                else
-                    cost = 79m + (parcel.WeightKg - 5) * 10m;
-                break;
-
-            case ShippingMethod.Express:
-                if (parcel.WeightKg > 20)
-                    throw new InvalidOperationException("Express only accepts parcels up to 20 kg.");
-                cost = 149m + parcel.WeightKg * 15m;
-                break;
-
-            case ShippingMethod.Pickup:
-                cost = 0m;
-                break;
-
-            case ShippingMethod.International:
-                if (parcel.DestinationCountry == "SE")
-                    throw new InvalidOperationException("Use a domestic method for Swedish addresses.");
-                if (parcel.DestinationCountry == "NO" || parcel.DestinationCountry == "DK" || parcel.DestinationCountry == "FI")
-                    cost = 150m + parcel.WeightKg * 20m;
-                else
-                    cost = 250m + parcel.WeightKg * 35m;
-                break;
-
-            default:
-                throw new ArgumentOutOfRangeException(nameof(method), method, "Unknown shipping method.");
-        }
+        decimal cost = GetShippingStrategy(method).CalculateCost(parcel);
 
         return Math.Round(cost, 2);
     }
 
     public int EstimateDeliveryDays(Parcel parcel, ShippingMethod method)
     {
-        switch (method)
-        {
-            case ShippingMethod.Standard:
-                return parcel.WeightKg > 5 ? 4 : 3;
-            case ShippingMethod.Express:
-                return 1;
-            case ShippingMethod.Pickup:
-                return 0;
-            case ShippingMethod.International:
-                if (parcel.DestinationCountry == "NO" || parcel.DestinationCountry == "DK" || parcel.DestinationCountry == "FI")
-                    return 5;
-                return 10;
-            default:
-                throw new ArgumentOutOfRangeException(nameof(method), method, "Unknown shipping method.");
-        }
+        return GetShippingStrategy(method).EstimateDeliveryDays(parcel);
     }
 
     public string GetDisplayName(ShippingMethod method)
     {
+        return GetShippingStrategy(method).DisplayName;
+    }
+
+    private IShippingStrategy GetShippingStrategy(ShippingMethod method)
+    {
+
         switch (method)
         {
             case ShippingMethod.Standard:
-                return "Standardfrakt";
+                return new Standard();
             case ShippingMethod.Express:
-                return "Expressfrakt";
+                return new Express();
             case ShippingMethod.Pickup:
-                return "Hämtas i butik";
+                return new Pickup();
             case ShippingMethod.International:
-                return "Internationell frakt";
+                return new International();
             default:
                 throw new ArgumentOutOfRangeException(nameof(method), method, "Unknown shipping method.");
         }
