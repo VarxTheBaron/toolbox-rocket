@@ -1,4 +1,5 @@
 using LegacyPay.Sdk;
+using NovaPay;
 
 namespace LegacyPaymentGateway;
 
@@ -12,7 +13,8 @@ public static class Composition
 {
     public static PaymentServices CreatePaymentServices()
     {
-        var legacyPay = new LegacyPayClient(merchantId: "TOOLBOX-0042");
-        return new PaymentServices(new CheckoutService(legacyPay), new RefundService(legacyPay));
+        // IPaymentGateway paymentGateway = new LegacyPayAdapter(new LegacyPayClient(merchantId: "TOOLBOX-0042"));
+        IPaymentGateway paymentGateway = new NovaPayAdapter(new NovaPayApi("apiKey"));
+        return new PaymentServices(new CheckoutService(paymentGateway), new RefundService(paymentGateway));
     }
 }
