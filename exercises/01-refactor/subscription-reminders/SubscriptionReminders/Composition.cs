@@ -1,14 +1,14 @@
 namespace SubscriptionReminders;
 
-/// <summary>
-/// The composition root: the place where the application's object graph is built.
-/// Right now it has almost nothing to do, because ReminderService creates everything itself.
-/// You may change this file freely. The existing tests only call CreateReminderService().
-/// </summary>
 public static class Composition
 {
     public static ReminderService CreateReminderService()
     {
-        return new ReminderService();
+
+        var repository = new SqlCustomerRepository("Server=prod-db;Database=Shop;Trusted_Connection=True");
+        var emailSender = new SmtpEmailSender("smtp.toolbox-shop.se", 587);
+        var time = TimeProvider.System;
+
+        return new ReminderService(repository, emailSender, time);
     }
 }

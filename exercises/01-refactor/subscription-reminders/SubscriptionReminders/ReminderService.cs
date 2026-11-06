@@ -1,16 +1,10 @@
 namespace SubscriptionReminders;
 
-// Sends a reminder to customers whose subscription ends within 7 days
-// (and who don't have auto-renew). It works... but try writing a unit test
-// for "a subscription ending exactly 7 days from now gets a reminder"
-// without touching the real database, the real mail server and the real clock.
-public class ReminderService
+public class ReminderService(ICustomerRepository repository, IEmailSender emailSender, TimeProvider time)
 {
     public ReminderResult SendRenewalReminders()
     {
-        var repository = new SqlCustomerRepository("Server=prod-db;Database=Shop;Trusted_Connection=True");
-        var emailSender = new SmtpEmailSender("smtp.toolbox-shop.se", 587);
-        var today = DateOnly.FromDateTime(DateTime.Now);
+        var today = DateOnly.FromDateTime(time.GetLocalNow().DateTime);
 
         var customersToRemind = repository.GetAllCustomers()
             .Where(c => !c.AutoRenew)
@@ -31,4 +25,14 @@ public class ReminderService
 
         return new ReminderResult(customersToRemind.Select(c => c.Email).ToList());
     }
+}
+
+public interface ICustomerRepository
+{
+    public IReadOnlyList<Customer> GetAllCustomers();
+}
+
+public interface IEmailSender
+{
+    public void Send(string to, string subject, string body);
 }

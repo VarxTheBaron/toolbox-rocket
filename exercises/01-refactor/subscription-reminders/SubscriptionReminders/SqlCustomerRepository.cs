@@ -5,7 +5,7 @@ namespace SubscriptionReminders;
 /// open a connection, so you could never use it in a fast unit test.
 /// The data is generated relative to today's date, so the demo always has something to show.
 /// </summary>
-public class SqlCustomerRepository(string connectionString)
+public class SqlCustomerRepository(string connectionString) : ICustomerRepository
 {
     public IReadOnlyList<Customer> GetAllCustomers()
     {
