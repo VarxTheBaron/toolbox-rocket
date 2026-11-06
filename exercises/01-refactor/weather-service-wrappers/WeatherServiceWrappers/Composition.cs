@@ -8,6 +8,13 @@ public static class Composition
 {
     public static IWeatherService CreateWeatherService(IWeatherApi api, IActivityLog log, TimeProvider time)
     {
-        return new WeatherService(api, log, time);
+        api = new WeatherApiLogger(api, log, "API call: ");
+
+        IWeatherService weatherService = new WeatherService(api);
+        weatherService = new ForecastCache(weatherService, time);
+        weatherService = new WeatherServiceLogger(weatherService, log);
+        weatherService = new ForecastInputSanitizer(weatherService);
+
+        return weatherService;
     }
 }
