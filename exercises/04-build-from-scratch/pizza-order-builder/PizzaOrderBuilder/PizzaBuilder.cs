@@ -16,15 +16,60 @@ namespace PizzaOrderBuilder;
 /// </summary>
 public class PizzaBuilder
 {
-    public PizzaBuilder WithSize(PizzaSize size) => throw new NotImplementedException();
+    private Crust _crust;
+    private PizzaSize? _pizzaSize;
+    private List<string> _toppings;
+    private bool _extraCheese;
 
-    public PizzaBuilder WithCrust(Crust crust) => throw new NotImplementedException();
+    public PizzaBuilder()
+    {
+        _crust = Crust.Classic;
+        _pizzaSize = null;
+        _toppings = new List<string>();
+        _extraCheese = false;
+    }
 
-    public PizzaBuilder AddTopping(string topping) => throw new NotImplementedException();
+    public PizzaBuilder WithSize(PizzaSize size)
+    {
+        _pizzaSize = size;
+        return this;
+    }
 
-    public PizzaBuilder WithExtraCheese() => throw new NotImplementedException();
+    public PizzaBuilder WithCrust(Crust crust)
+    {
+        _crust = crust;
+        return this;
+    }
 
-    public Pizza Build() => throw new NotImplementedException();
+    public PizzaBuilder AddTopping(string topping)
+    {
+        if (string.IsNullOrWhiteSpace(topping))
+            throw new ArgumentException("Topping may not be whitespace, empty or null.");
+
+        _toppings.Add(topping.Trim());
+        return this;
+    }
+
+
+    public PizzaBuilder WithExtraCheese()
+    {
+        _extraCheese = true;
+        return this;
+    }
+
+    public Pizza Build()
+    {
+        if (_pizzaSize == null)
+            throw new InvalidOperationException("Missing pizza size.");
+
+        if (_toppings.Count > 6)
+            throw new InvalidOperationException("Max topping count is 6.");
+
+        if (_crust == Crust.GlutenFree && _pizzaSize == PizzaSize.Small)
+            throw new InvalidOperationException("Gluten-free crust is not available in Small.");
+
+        return new Pizza(_pizzaSize.Value, _crust, [.. _toppings], _extraCheese);
+    }
 }
 
 /// <summary>
@@ -36,7 +81,7 @@ public class PizzaBuilder
 /// </summary>
 public static class PizzaMenu
 {
-    public static PizzaBuilder Margherita() => throw new NotImplementedException();
-    public static PizzaBuilder Vesuvio() => throw new NotImplementedException();
-    public static PizzaBuilder Capricciosa() => throw new NotImplementedException();
+    public static PizzaBuilder Margherita() => new PizzaBuilder().AddTopping("Mozzarella").AddTopping("Basilika");
+    public static PizzaBuilder Vesuvio() => new PizzaBuilder().AddTopping("Mozzarella").AddTopping("Skinka");
+    public static PizzaBuilder Capricciosa() => new PizzaBuilder().AddTopping("Mozzarella").AddTopping("Skinka").AddTopping("Champinjoner");
 }
